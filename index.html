@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Zoomlion PB | CRM Profissional + Controle de Visitas</title>
+    <!-- Google Fonts + Chart.js + Luxon + Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.4.4/build/global/luxon.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F1F4F8;
+            color: #1A2C3E;
+            padding-bottom: 2rem;
+        }
+
+        /* Zoomlion Core Colors */
+        :root {
+            --zoom-green: #1B5E20;
+            --zoom-green-dark: #0D4712;
+            --zoom-green-light: #2E7D32;
+            --zoom-green-soft: #E8F5E9;
+            --zoom-green-badge: #C8E6C9;
+            --zoom-gray-dark: #2C3E3F;
+            --zoom-gray-medium: #5A6C6E;
+            --zoom-gray-light: #CFD8DC;
+            --zoom-gray-bg: #ECEFF1;
+            --zoom-card-white: #FFFFFF;
+            --zoom-shadow: 0 8px 24px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0, 0, 0, 0.03);
+            --zoom-warning-bg: #FFF8E1;
+            --zoom-warning-border: #FFB74D;
+        }
+
+        /* Header */
+        .top-bar {
+            background: linear-gradient(135deg, #1E2A2E 0%, #2C3E3F 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 3px solid var(--zoom-green-light);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: var(--zoom-green-light);
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 24px;
+            color: white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .logo-area h2 {
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.3px;
+        }
+
+        .logo-area span {
+            font-weight: 400;
+            font-size: 0.8rem;
+            color: #CFD8DC;
+        }
+
+        .date-badge {
+            background: rgba(255,255,255,0.12);
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Main Container */
+        .dashboard-container {
+            max-width: 1440px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: var(--zoom-card-white);
+            border-radius: 24px;
+            padding: 1.2rem;
+            box-shadow: var(--zoom-shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 5px solid var(--zoom-green-light);
+        }
+
+        .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 16px 28px rgba(0,0,0,0.08); }
+        .kpi-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600; color: var(--zoom-gray-medium); margin-bottom: 0.5rem; }
+        .kpi-value { font-size: 2.2rem; font-weight: 800; color: #1A2C3E; line-height: 1; }
+        .kpi-trend { font-size: 0.7rem; margin-top: 0.6rem; color: var(--zoom-gray-medium); }
+
+        /* Layout two columns */
+        .stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .card-panel {
+            background: white;
+            border-radius: 28px;
+            box-shadow: var(--zoom-shadow);
+            padding: 1.3rem 1.5rem;
+            transition: all 0.2s;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+            border-bottom: 1px solid #E2E8F0;
+            padding-bottom: 0.7rem;
+        }
+
+        .card-header h3 {
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #1E2A2E;
+        }
+
+        .badge-green {
+            background: var(--zoom-green-soft);
+            color: var(--zoom-green);
+            padding: 0.2rem 0.9rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .badge-warning {
+            background: #FFF3E0;
+            color: #E65100;
+            padding: 0.2rem 0.9rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Form styles */
+        .form-group {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--zoom-gray-dark);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+        }
+
+        input, select, textarea {
+            border: 1.5px solid #E2E8F0;
+            border-radius: 18px;
+            padding: 0.7rem 1rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            background: #FEFEFE;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--zoom-green-light);
+            box-shadow: 0 0 0 3px rgba(46,125,50,0.15);
+        }
+
+        .btn-reset, .btn-zoom {
+            background: var(--zoom-green-light);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-reset:hover {
+            background: var(--zoom-green-dark);
+            transform: translateY(-1px);
+        }
+
+        /* Client List */
+        .client-list {
+            max-height: 280px;
+            overflow-y: auto;
+            margin-top: 1rem;
+            list-style: none;
+        }
+
+        .client-item {
+            background: #F9FAFE;
+            margin: 8px 0;
+            padding: 12px;
+            border-radius: 20px;
+            border-left: 3px solid var(--zoom-green-light);
+            transition: all 0.2s;
+        }
+
+        .client-item:hover {
+            background: #F1F5F9;
+        }
+
+        .client-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .client-name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #1E2A2E;
+        }
+
+        .client-details {
+            font-size: 0.75rem;
+            color: var(--zoom-gray-medium);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 6px;
+        }
+
+        .client-details i {
+            width: 16px;
+            margin-right: 4px;
+            color: var(--zoom-green-light);
+        }
+
+        .delete-client {
+            background: none;
+            border: none;
+            color: #C62828;
+            cursor: pointer;
+            font-size: 1rem;
+            opacity: 0.6;
+            transition: 0.2s;
+            padding: 4px 8px;
+            border-radius: 20px;
+        }
+
+        .delete-client:hover { opacity: 1; background: #FFEBEE; }
+
+        /* Pending visits table */
+        .pending-table, .recent-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .pending-table th, .pending-table td, .recent-table th, .recent-table td {
+            text-align: left;
+            padding: 0.7rem 0.3rem;
+            border-bottom: 1px solid #EDF2F7;
+        }
+        .pending-table th, .recent-table th { font-weight: 600; color: var(--zoom-gray-medium); }
+        .btn-pending-visit {
+            background: var(--zoom-green-light);
+            border: none;
+            color: white;
+            padding: 5px 14px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-pending-visit:hover { background: var(--zoom-green-dark); }
+        .status-badge {
+            background: var(--zoom-green-soft);
+            color: var(--zoom-green);
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .status-badge.warning { background: #FFF4E5; color: #E67E22; }
+        .status-badge.danger { background: #FFEBEE; color: #C62828; }
+        .empty-message { text-align: center; color: #94A3B8; padding: 1.5rem; font-style: italic; }
+
+        @media (max-width: 900px) {
+            .stats-row { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .top-bar { flex-direction: column; text-align: center; }
+            .dashboard-container { padding: 0 1rem; }
+        }
+        footer { text-align: center; margin-top: 2rem; font-size: 0.7rem; color: #7F8C8D; }
+        i { margin-right: 6px; }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="logo-area">
+        <div class="logo-icon">ZL</div>
+        <div>
+            <h2>Zoomlion <span style="font-weight:300">| PB</span></h2>
+            <span>CRM Completo + Inteligência de Campo</span>
+        </div>
+    </div>
+    <div class="date-badge" id="currentDate"></div>
+</div>
+
+<div class="dashboard-container">
+    <!-- KPIs -->
+    <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-title"><i class="fas fa-calendar-check"></i> Visitas (mês)</div><div class="kpi-value" id="kpiTotalVisitasMes">0</div></div>
+        <div class="kpi-card"><div class="kpi-title"><i class="fas fa-chart-line"></i> Taxa Conclusão</div><div class="kpi-value" id="kpiTaxaConclusao">0%</div></div>
+        <div class="kpi-card"><div class="kpi-title"><i class="fas fa-clock"></i> Tempo médio (min)</div><div class="kpi-value" id="kpiTempoMedio">0</div></div>
+        <div class="kpi-card"><div class="kpi-title"><i class="fas fa-user-clock"></i> Clientes pendentes</div><div class="kpi-value" id="kpiClientesPendentes">0</div><div class="kpi-trend">⚠️ precisam de visita</div></div>
+    </div>
+
+    <!-- Linha: Cadastro de Clientes + Registrar Visita -->
+    <div class="stats-row">
+        <!-- Card Cadastro com Telefone e Endereço -->
+        <div class="card-panel">
+            <div class="card-header">
+                <h3><i class="fas fa-user-plus"></i> Cadastro de Clientes</h3>
+                <div class="badge-green">Zoomlion CRM</div>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-building"></i> Nome do Cliente *</label>
+                <input type="text" id="clienteNome" placeholder="Ex: Construtora Tijuco Ltda">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label><i class="fas fa-tag"></i> Segmento</label>
+                    <input type="text" id="clienteSegmento" placeholder="Construção Civil">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-phone"></i> Telefone</label>
+                    <input type="tel" id="clienteTelefone" placeholder="(11) 99999-9999">
+                </div>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-map-marker-alt"></i> Endereço</label>
+                <textarea id="clienteEndereco" rows="2" placeholder="Rua, número, bairro, cidade - UF"></textarea>
+            </div>
+            <button class="btn-reset" onclick="cadastrarCliente()"><i class="fas fa-save"></i> Cadastrar Cliente</button>
+            
+            <div style="margin-top: 1.2rem;">
+                <label style="font-size:0.75rem; font-weight:600;"><i class="fas fa-list"></i> Clientes Cadastrados</label>
+                <ul id="listaClientes" class="client-list"><li class="empty-message">Nenhum cliente cadastrado</li></ul>
+            </div>
+        </div>
+        
+        <!-- Card Registrar Visita -->
+        <div class="card-panel">
+            <div class="card-header">
+                <h3><i class="fas fa-clipboard-list"></i> Registrar Visita Técnica</h3>
+                <div class="badge-green">Campo</div>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-user-check"></i> Selecione o Cliente</label>
+                <select id="selectCliente"><option value="">-- Nenhum cliente cadastrado --</option></select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label><i class="fas fa-hourglass-half"></i> Duração (min)</label>
+                    <input type="number" id="duracaoVisita" placeholder="Ex: 45" value="30">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-flag-checkered"></i> Status</label>
+                    <select id="statusVisita">
+                        <option value="Concluída">✅ Concluída</option>
+                        <option value="Incompleta">⚠️ Incompleta</option>
+                        <option value="Atrasada">⏰ Atrasada</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn-reset" onclick="registrarVisita()"><i class="fas fa-save"></i> Salvar Visita</button>
+            <div style="margin-top: 12px; background: #E8F5E9; padding: 8px 12px; border-radius: 16px; font-size: 0.7rem; color: #1B5E20;">
+                <i class="fas fa-info-circle"></i> Dica: Use a lista de clientes pendentes para agilizar o registro.
+            </div>
+        </div>
+    </div>
+
+    <!-- Clientes Pendentes no Mês -->
+    <div class="card-panel" style="margin-bottom: 1.8rem; border: 1px solid var(--zoom-warning-border); background: #FFFDF7;">
+        <div class="card-header">
+            <h3><i class="fas fa-exclamation-triangle"></i> Clientes sem Visita neste Mês</h3>
+            <div class="badge-warning"><i class="fas fa-calendar-times"></i> Pendentes</div>
+        </div>
+        <div style="overflow-x: auto;">
+            <table class="pending-table" id="pendingTable">
+                <thead><tr><th>Cliente</th><th>Segmento</th><th>Telefone</th><th>Última visita</th><th>Ação</th></tr></thead>
+                <tbody id="pendingTableBody"><tr><td colspan="5" class="empty-message">Carregando...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Últimas Visitas + Gráfico -->
+    <div class="stats-row">
+        <div class="card-panel">
+            <div class="card-header">
+                <h3><i class="fas fa-history"></i> Últimas Visitas Realizadas</h3>
+                <div class="badge-green">Histórico</div>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="recent-table">
+                    <thead><tr><th>Cliente / Segmento</th><th>Data/Hora</th><th>Duração</th><th>Status</th></tr></thead>
+                    <tbody id="tableBody"><tr><td colspan="4" class="empty-message">Nenhuma visita registrada</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-panel">
+            <div class="card-header">
+                <h3><i class="fas fa-chart-bar"></i> Segmentos Mais Visitados</h3>
+                <div class="badge-green">Zoomlion Analytics</div>
+            </div>
+            <div class="chart-container"><canvas id="segmentChart" width="400" height="200" style="max-height:200px; width:100%"></canvas></div>
+        </div>
+    </div>
+    <footer><i class="fas fa-chart-simple"></i> Zoomlion PB - Gestão por Indicadores | Dados persistentes no navegador</footer>
+</div>
+
+<script>
+    // ====================== DATA MODELS ======================
+    let clientes = [];      // { id, nome, segmento, telefone, endereco }
+    let visitas = [];       // { id, clienteId, clienteNome, segmento, dataISO, dataStr, duracaoMin, status }
+    let nextClienteId = 1;
+    let nextVisitaId = 1;
+    
+    let segmentChartInstance = null;
+    
+    // Helper: mês corrente
+    function isVisitaInCurrentMonth(dataISO) {
+        const visitaDate = luxon.DateTime.fromISO(dataISO);
+        const now = luxon.DateTime.now();
+        return visitaDate.hasSame(now, 'month') && visitaDate.hasSame(now, 'year');
+    }
+    
+    function getClientesVisitadosNoMes() {
+        const visitasNoMes = visitas.filter(v => isVisitaInCurrentMonth(v.dataISO));
+        return new Set(visitasNoMes.map(v => v.clienteId));
+    }
+    
+    function getClientesPendentes() {
+        const visitadosSet = getClientesVisitadosNoMes();
+        return clientes.filter(cliente => !visitadosSet.has(cliente.id));
+    }
+    
+    function getUltimaVisitaCliente(clienteId) {
+        const visitasCliente = visitas.filter(v => v.clienteId === clienteId).sort((a,b) => luxon.DateTime.fromISO(b.dataISO) - luxon.DateTime.fromISO(a.dataISO));
+        if (visitasCliente.length === 0) return "Nunca";
+        return visitasCliente[0].dataStr.split(' ')[0];
+    }
+    
+    function getTotalVisitasMes() { return visitas.filter(v => isVisitaInCurrentMonth(v.dataISO)).length; }
+    function getTaxaConclusaoMes() {
+        const visitasMes = visitas.filter(v => isVisitaInCurrentMonth(v.dataISO));
+        const concluidas = visitasMes.filter(v => v.status === "Concluída").length;
+        return visitasMes.length ? ((concluidas / visitasMes.length) * 100).toFixed(1) : 0;
+    }
+    function getTempoMedioMes() {
+        const visitasMes = visitas.filter(v => isVisitaInCurrentMonth(v.dataISO));
+        const soma = visitasMes.reduce((acc, v) => acc + v.duracaoMin, 0);
+        return visitasMes.length ? (soma / visitasMes.length).toFixed(0) : 0;
+    }
+    
+    function atualizarKPIs() {
+        document.getElementById('kpiTotalVisitasMes').innerText = getTotalVisitasMes();
+        document.getElementById('kpiTaxaConclusao').innerText = `${getTaxaConclusaoMes()}%`;
+        document.getElementById('kpiTempoMedio').innerText = getTempoMedioMes();
+        document.getElementById('kpiClientesPendentes').innerText = getClientesPendentes().length;
+    }
+    
+    // Tabela de pendentes (com telefone e endereço resumido)
+    function atualizarTabelaPendentes() {
+        const pendentes = getClientesPendentes();
+        const tbody = document.getElementById('pendingTableBody');
+        if (pendentes.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="empty-message">🎉 Excelente! Todos os clientes foram visitados neste mês.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = pendentes.map(cli => {
+            const telefone = cli.telefone || '—';
+            const ultimaVisita = getUltimaVisitaCliente(cli.id);
+            return `
+                <tr>
+                    <td><strong>${escapeHtml(cli.nome)}</strong></td>
+                    <td>${escapeHtml(cli.segmento)}</td>
+                    <td><i class="fas fa-phone-alt"></i> ${escapeHtml(telefone)}</td>
+                    <td>${ultimaVisita}</td>
+                    <td><button class="btn-pending-visit" onclick="abrirRegistroRapido(${cli.id})"><i class="fas fa-calendar-plus"></i> Registrar Visita</button></td>
+                </tr>
+            `;
+        }).join('');
+    }
+    
+    window.abrirRegistroRapido = function(clienteId) {
+        const selectEl = document.getElementById('selectCliente');
+        if (selectEl) {
+            selectEl.value = clienteId;
+            const duracaoField = document.getElementById('duracaoVisita');
+            duracaoField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            duracaoField.focus();
+            alert(`Cliente selecionado: ${clientes.find(c=>c.id===clienteId)?.nome}. Preencha a duração e status e clique em "Salvar Visita".`);
+        }
+    };
+    
+    // Cadastrar cliente com telefone e endereço
+    window.cadastrarCliente = function() {
+        const nome = document.getElementById('clienteNome').value.trim();
+        const segmento = document.getElementById('clienteSegmento').value.trim() || "Não informado";
+        const telefone = document.getElementById('clienteTelefone').value.trim();
+        const endereco = document.getElementById('clienteEndereco').value.trim();
+        
+        if (nome === "") {
+            alert("Por favor, informe o nome do cliente.");
+            return;
+        }
+        
+        const novoCliente = {
+            id: nextClienteId++,
+            nome: nome,
+            segmento: segmento,
+            telefone: telefone || "",
+            endereco: endereco || ""
+        };
+        clientes.push(novoCliente);
+        
+        // Limpar campos
+        document.getElementById('clienteNome').value = "";
+        document.getElementById('clienteSegmento').value = "";
+        document.getElementById('clienteTelefone').value = "";
+        document.getElementById('clienteEndereco').value = "";
+        
+        atualizarTudo();
+        alert(`Cliente "${nome}" cadastrado com sucesso!`);
+    };
+    
+    window.excluirCliente = function(clienteId) {
+        const cliente = clientes.find(c => c.id === clienteId);
+        if (confirm(`Excluir cliente "${cliente?.nome}" e TODAS as visitas relacionadas?`)) {
+            clientes = clientes.filter(c => c.id !== clienteId);
+            visitas = visitas.filter(v => v.clienteId !== clienteId);
+            atualizarTudo();
+        }
+    };
+    
+    window.registrarVisita = function() {
+        const clienteSelect = document.getElementById('selectCliente');
+        const clienteId = parseInt(clienteSelect.value);
+        if (isNaN(clienteId) || !clientes.find(c => c.id === clienteId)) {
+            alert("Selecione um cliente válido.");
+            return;
+        }
+        let duracao = parseInt(document.getElementById('duracaoVisita').value);
+        if (isNaN(duracao) || duracao <= 0) { alert("Informe uma duração válida (minutos)."); return; }
+        const status = document.getElementById('statusVisita').value;
+        const cliente = clientes.find(c => c.id === clienteId);
+        if (!cliente) return;
+        
+        const now = luxon.DateTime.now();
+        const novaVisita = {
+            id: nextVisitaId++,
+            clienteId: cliente.id,
+            clienteNome: cliente.nome,
+            segmento: cliente.segmento,
+            dataISO: now.toISO(),
+            dataStr: now.toFormat('dd/MM/yyyy HH:mm'),
+            duracaoMin: duracao,
+            status: status
+        };
+        visitas.unshift(novaVisita);
+        atualizarTudo();
+        document.getElementById('duracaoVisita').value = "30";
+        document.getElementById('statusVisita').value = "Concluída";
+        alert(`Visita registrada para ${cliente.nome} com status: ${status}`);
+    };
+    
+    // UI Updates
+    function atualizarListaClientesUI() {
+        const listaUl = document.getElementById('listaClientes');
+        if (!clientes.length) { listaUl.innerHTML = '<li class="empty-message">Nenhum cliente cadastrado</li>'; return; }
+        listaUl.innerHTML = clientes.map(cli => `
+            <li class="client-item">
+                <div class="client-header">
+                    <span class="client-name"><i class="fas fa-user-tie"></i> ${escapeHtml(cli.nome)}</span>
+                    <button class="delete-client" onclick="excluirCliente(${cli.id})" title="Excluir cliente"><i class="fas fa-trash-alt"></i></button>
+                </div>
+                <div class="client-details">
+                    <span><i class="fas fa-tag"></i> ${escapeHtml(cli.segmento)}</span>
+                    ${cli.telefone ? `<span><i class="fas fa-phone"></i> ${escapeHtml(cli.telefone)}</span>` : ''}
+                    ${cli.endereco ? `<span><i class="fas fa-map-marker-alt"></i> ${escapeHtml(cli.endereco.substring(0, 50))}</span>` : ''}
+                </div>
+            </li>
+        `).join('');
+    }
+    
+    function atualizarSelectClientes() {
+        const select = document.getElementById('selectCliente');
+        if (!clientes.length) { select.innerHTML = '<option value="">-- Nenhum cliente cadastrado --</option>'; return; }
+        select.innerHTML = '<option value="">-- Selecione um cliente --</option>' + clientes.map(cli => `<option value="${cli.id}">${escapeHtml(cli.nome)} (${escapeHtml(cli.segmento)})</option>`).join('');
+    }
+    
+    function atualizarTabelaVisitas() {
+        const tbody = document.getElementById('tableBody');
+        if (!visitas.length) { tbody.innerHTML = '<tr><td colspan="4" class="empty-message">Nenhuma visita registrada</td></tr>'; return; }
+        tbody.innerHTML = visitas.slice(0, 12).map(v => {
+            let classStatus = v.status === "Concluída" ? "status-badge" : (v.status === "Incompleta" ? "status-badge warning" : "status-badge danger");
+            return `<tr><td><strong>${escapeHtml(v.clienteNome)}</strong><br><small>${escapeHtml(v.segmento)}</small></td><td>${v.dataStr}</td><td>${v.duracaoMin} min</td><td><span class="${classStatus}">${v.status}</span></td></tr>`;
+        }).join('');
+    }
+    
+    function atualizarGraficoSegmentos() {
+        const segmentCount = new Map();
+        visitas.forEach(v => { const seg = v.segmento || "Indefinido"; segmentCount.set(seg, (segmentCount.get(seg) || 0) + 1); });
+        const sorted = Array.from(segmentCount.entries()).sort((a,b) => b[1] - a[1]);
+        const labels = sorted.slice(0,5).map(s=>s[0]);
+        const values = sorted.slice(0,5).map(s=>s[1]);
+        const ctx = document.getElementById('segmentChart').getContext('2d');
+        if (segmentChartInstance) segmentChartInstance.destroy();
+        segmentChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: labels.length ? labels : ['Sem dados'], datasets: [{ label: 'Visitas por Segmento', data: labels.length ? values : [0], backgroundColor: '#2E7D32', borderRadius: 10 }] },
+            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true, title: { display: true, text: 'Quantidade' } } } }
+        });
+    }
+    
+    function atualizarTudo() {
+        atualizarKPIs();
+        atualizarListaClientesUI();
+        atualizarSelectClientes();
+        atualizarTabelaVisitas();
+        atualizarGraficoSegmentos();
+        atualizarTabelaPendentes();
+        saveToStorage();
+    }
+    
+    function saveToStorage() {
+        localStorage.setItem('zoomlion_clientes_v2', JSON.stringify(clientes));
+        localStorage.setItem('zoomlion_visitas_v2', JSON.stringify(visitas));
+        localStorage.setItem('zoomlion_ids_v2', JSON.stringify({ nextClienteId, nextVisitaId }));
+    }
+    
+    function loadFromStorage() {
+        const storedClientes = localStorage.getItem('zoomlion_clientes_v2');
+        const storedVisitas = localStorage.getItem('zoomlion_visitas_v2');
+        const storedIds = localStorage.getItem('zoomlion_ids_v2');
+        if (storedClientes) clientes = JSON.parse(storedClientes);
+        if (storedVisitas) visitas = JSON.parse(storedVisitas);
+        if (storedIds) { const ids = JSON.parse(storedIds); nextClienteId = ids.nextClienteId; nextVisitaId = ids.nextVisitaId; }
+        else { 
+            nextClienteId = clientes.length ? Math.max(...clientes.map(c=>c.id)) + 1 : 1; 
+            nextVisitaId = visitas.length ? Math.max(...visitas.map(v=>v.id)) + 1 : 1; 
+        }
+    }
+    
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+    function setCurrentDate() { const now = new Date(); document.getElementById('currentDate').innerHTML = `<i class="far fa-calendar-alt"></i> ${now.toLocaleDateString('pt-BR', { weekday:'long', year:'numeric', month:'long', day:'numeric' })}`; }
+    
+    loadFromStorage();
+    atualizarTudo();
+    setCurrentDate();
+    setInterval(setCurrentDate, 60000);
+</script>
+</body>
+</html>
